@@ -224,13 +224,19 @@ void artnet_handle_rdm(uint8_t group, uint8_t port, rdm_data *data)
 
     if (artnet_portA[0] == group && artnet_portA[1] == port)
     {
-        if (config.port_a.rdm_enabled)
+        if (config.port_a.enabled && config.port_a.type == PORT_DMX && config.port_a.rdm_enabled)
+        {
+#ifndef DEBUG
             dmxA.rdmSendCommand(data);
+#endif
+        }
     }
     else if (artnet_portB[0] == group && artnet_portB[1] == port)
     {
-        if (config.port_b.rdm_enabled)
+        if (config.port_b.enabled && config.port_b.type == PORT_DMX && config.port_b.rdm_enabled)
+        {
             dmxB.rdmSendCommand(data);
+        }
     }
 }
 void artnet_handle_tod_request(uint8_t group, uint8_t port)
@@ -239,16 +245,10 @@ void artnet_handle_tod_request(uint8_t group, uint8_t port)
         return;
 
     if (artnet_portA[0] == group && artnet_portA[1] == port)
-    {
-        if (config.port_a.rdm_enabled)
-            dmx_handle_tod_portA();
-    }
+        out_handle_tod_portA();
 
     else if (artnet_portB[0] == group && artnet_portB[1] == port)
-    {
-        if (config.port_b.rdm_enabled)
-            dmx_handle_tod_portB();
-    }
+        out_handle_tod_portB();
 }
 void artnet_handle_tod_flush(uint8_t group, uint8_t port)
 {
@@ -257,12 +257,14 @@ void artnet_handle_tod_flush(uint8_t group, uint8_t port)
 
     if (artnet_portA[0] == group && artnet_portA[1] == port)
     {
-        if (config.port_a.rdm_enabled)
+#ifndef DEBUG
+        if (config.port_a.enabled && config.port_a.type == PORT_DMX && config.port_a.rdm_enabled)
             dmxA.rdmDiscovery();
+#endif
     }
     else if (artnet_portB[0] == group && artnet_portB[1] == port)
     {
-        if (config.port_b.rdm_enabled)
+        if (config.port_b.enabled && config.port_b.type == PORT_DMX && config.port_b.rdm_enabled)
             dmxB.rdmDiscovery();
     }
 }
@@ -316,16 +318,16 @@ void out_setup()
 
             dmxPort->chanUpdate(numChannels);
 
+            uint8_t *dmxBufferStart = out_poolMerged + (portIdx == 1 ? DMX_UNI_LEN : 0);
             if (rdmEnabled)
             {
                 dmxPort->rdmEnable(ESTA_MAN, ESTA_DEV);
-                dmxPort->rdmSetCallBack(dmx_handle_rdm_portA);
-                dmxPort->todSetCallBack(dmx_handle_tod_portA);
-            }
+                dmxPort->rdmSetCallBack(portIdx == 0 ? out_handle_rdm_portA : out_handle_rdm_portB);
+                dmxPort->todSetCallBack(portIdx == 0 ? out_handle_tod_portA : out_handle_tod_portB);
 
-            uint8_t *dmxBufferStart = out_poolMerged + (portIdx == 1 ? DMX_UNI_LEN : 0);
-            if (rdmEnabled)
-                dmxPort->begin(DMXA_DIR_PIN, dmxBufferStart);
+                uint8_t portDirPin = portIdx == 0 ? DMXA_DIR_PIN : DMXB_DIR_PIN;
+                dmxPort->begin(portDirPin, dmxBufferStart);
+            }
             else
                 dmxPort->begin(dmxBufferStart);
 
@@ -677,21 +679,31 @@ void out_reset_fade()
     out_tLastFadeStart = millis();
 }
 
-void dmx_handle_rdm_portA(rdm_data *data)
+void out_handle_rdm_portA(rdm_data *data)
 {
+#ifndef DEBUG
     artRDM.rdmResponse(data, artnet_portA[0], artnet_portA[1]);
+#endif
 }
-void dmx_handle_rdm_portB(rdm_data *data)
+void out_handle_rdm_portB(rdm_data *data)
 {
     artRDM.rdmResponse(data, artnet_portB[0], artnet_portB[1]);
 }
-void dmx_handle_tod_portA()
+void out_handle_tod_portA()
 {
 #ifndef DEBUG
+    if (!config.port_a.enabled || config.port_a.type != PORT_DMX || !config.port_a.rdm_enabled)
+        return;
+
+    logf_P(LOG_OUTPUT, PSTR("[Port A] RDM TOD count: %u"), dmxA.todCount());
     artRDM.artTODData(artnet_portA[0], artnet_portA[1], dmxA.todMan(), dmxA.todDev(), dmxA.todCount(), dmxA.todStatus());
 #endif    
 }
-void dmx_handle_tod_portB()
+void out_handle_tod_portB()
 {
+    if (!config.port_b.enabled || config.port_b.type != PORT_DMX || !config.port_b.rdm_enabled)
+        return;
+
+    logf_P(LOG_OUTPUT, PSTR("[Port B] RDM TOD count: %u"), dmxB.todCount());
     artRDM.artTODData(artnet_portB[0], artnet_portB[1], dmxB.todMan(), dmxB.todDev(), dmxB.todCount(), dmxB.todStatus());
 }

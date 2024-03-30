@@ -120,10 +120,10 @@ void out_set_dimmer(uint8_t value);
 void out_set_scene(uint8_t sceneIdx);
 void out_reset_fade();
 
-void dmx_handle_rdm_portA(rdm_data *data);
-void dmx_handle_rdm_portB(rdm_data *data);
-void dmx_handle_tod_portA();
-void dmx_handle_tod_portB();
+void out_handle_rdm_portA(rdm_data *data);
+void out_handle_rdm_portB(rdm_data *data);
+void out_handle_tod_portA();
+void out_handle_tod_portB();
 
 inline bool isOutputEnabled()
 {
