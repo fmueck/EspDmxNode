@@ -1,4 +1,4 @@
-#include "ESPDMXNode.h"
+#include "EspDmxNode.h"
 
 /*
 =============
