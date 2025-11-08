@@ -1,7 +1,7 @@
 #ifndef ESPDMXNODE_H
 #define ESPDMXNODE_H
 
-const char *FIRMWARE_VERSION = "4.0";
+const char *FIRMWARE_VERSION = "4.01";
 
 #define WIFI_CONNECT_TIMEOUT 30000
 #define HTTP_PORT 80
@@ -151,9 +151,12 @@ const char API_PATH_DMX[] = "/dmx";
 
 bool api_set_state(char *payload, size_t len)
 {
-    if (len == 0)
+    if (len == 0) {
+        logf_P(LOG_DEBUG, PSTR("[API] set_state: empty payload"));
         return false;
-        
+    }
+
+    // Accept several textual/numeric representations for on/off
     if ((strncmp(payload, "ON", len) == 0 ||
          strncmp(payload, "on", len) == 0 ||
          strncmp(payload, "1", len) == 0))
@@ -162,32 +165,43 @@ bool api_set_state(char *payload, size_t len)
              strncmp(payload, "off", len) == 0 ||
              strncmp(payload, "0", len) == 0)
         out_set_dimmer(0);
-    else
+    else {
+        logf_P(LOG_DEBUG, PSTR("[API] set_state: unrecognized payload '%.*s'"), (int)len, payload);
         return false;
+    }
 
     return true;
 }
 bool api_set_dimmer(char *payload, size_t len)
 {
-    if (len == 0)
+    if (len == 0) {
+        logf_P(LOG_DEBUG, PSTR("[API] set_dimmer: empty payload"));
         return false;
-    
+    }
+
     int value = str2int(payload, len);
-    if (value < 0 || value > UINT8_MAX)
+    if (value < 0 || value > UINT8_MAX) {
+        logf_P(LOG_DEBUG, PSTR("[API] set_dimmer: invalid value '%.*s' -> %d"), (int)len, payload, value);
         return false;
-    logf_P(LOG_DEBUG, PSTR("Node dimmer: %u"), value);
+    }
+
+    logf_P(LOG_DEBUG, PSTR("[API] set_dimmer: %u"), value);
     out_set_dimmer(value);
 
     return true;
 }
 bool api_set_scene(char *payload, size_t len)
 {
-    if (len == 0)
+    if (len == 0) {
+        logf_P(LOG_DEBUG, PSTR("[API] set_scene: empty payload"));
         return false;
+    }
 
     int value = str2int(payload, len);
-    if (value < 1 || value > NUM_SCENES)
+    if (value < 1 || value > NUM_SCENES) {
+        logf_P(LOG_DEBUG, PSTR("[API] set_scene: invalid scene '%.*s' -> %d (valid 1-%u)"), (int)len, payload, value, (uint16_t)NUM_SCENES);
         return false;
+    }
     out_set_scene(value);
 
     return true;

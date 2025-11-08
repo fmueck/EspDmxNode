@@ -613,6 +613,17 @@ void out_set_dimmer(uint8_t value)
     out_reset_fade();
 }
 
+/**
+ * Sets a DMX scene based on a predefined configuration string.
+ * 
+ * @param sceneIdx Scene index (1-4) corresponding to scenes A-D
+ * 
+ * The scene configuration string format is: "addr1=value1,addr2=value2,..."
+ * Example: "1=255,2=128,10=64" sets:
+ *   - Channel 1 to value 255
+ *   - Channel 2 to value 128 
+ *   - Channel 10 to value 64
+ */
 void out_set_scene(uint8_t sceneIdx)
 {
     if (!isOutputEnabled() ||
@@ -626,7 +637,8 @@ void out_set_scene(uint8_t sceneIdx)
 
     if (sceneIdx > 0)
     {
-        char *sceneTemplate = 0;
+        // Get the scene template from config based on index
+        const char *sceneTemplate = nullptr;
         switch (sceneIdx)
         {
             case 1:
@@ -643,24 +655,84 @@ void out_set_scene(uint8_t sceneIdx)
                 break;
         }
 
-        sceneTemplate = deblank(sceneTemplate);
+        // Log scene processing start
+        // logf_P(LOG_DEBUG, PSTR("[Scene] Processing scene %u"), sceneIdx);
 
-        char *tok;
-        tok = strtok(sceneTemplate, ",");
+        // Validate scene template
+        if (!sceneTemplate || strlen(sceneTemplate) == 0) {
+            logf_P(LOG_DEBUG, PSTR("[Scene] Error: Empty scene template for scene %u"), sceneIdx);
+            return;
+        }
 
+        // Create a local copy of the scene template to avoid modifying the original
+        char *sceneCopy = strdup(sceneTemplate);
+        if (!sceneCopy) {
+            logf_P(LOG_DEBUG, PSTR("[Scene] Error: Memory allocation failed for scene %u"), sceneIdx);
+            return;
+        }
+
+        // Remove any whitespace from the copy
+        sceneCopy = deblank(sceneCopy);
+        
+        // Parse the comma-separated channel assignments
+        char *saveptr;  // Used for maintaining tokenizer state
+        char *tok = strtok_r(sceneCopy, ",", &saveptr);
+        char changes[256] = {0};  // Buffer for building the changes log
+        int changesLen = 0;
+        
         while (tok != NULL)
         {
-            uint16_t addr = strtoul(tok, NULL, 0);
-            uint8_t value = strtoul(strchr(tok, '=') + 1, NULL, 0);
-
-            if (addr > 0 && addr <= out_poolSize)
-            {
-                out_poolPropIsInScene[addr - 1] = true;
-                out_poolScene[addr - 1] = value;
+            // Parse "address=value" format
+            char *valueStr = strchr(tok, '=');
+            if (!valueStr) {
+                logf_P(LOG_DEBUG, PSTR("[Scene] Error: Invalid format in token '%s' (missing '=')"), tok);
+                tok = strtok_r(NULL, ",", &saveptr);
+                continue;
             }
-            logf_P(LOG_DEBUG, PSTR("[Scene] Setting channel %u at value %u"), addr, value);
-            tok = strtok(0, ",");
+
+            // Convert address string to number
+            char *endPtr;
+            uint16_t addr = strtoul(tok, &endPtr, 0);
+            if (endPtr == tok || *endPtr != '=') {
+                logf_P(LOG_DEBUG, PSTR("[Scene] Error: Invalid address format in token '%s'"), tok);
+                tok = strtok_r(NULL, ",", &saveptr);
+                continue;
+            }
+
+            // Convert value string to number
+            uint8_t value = strtoul(valueStr + 1, &endPtr, 0);
+            if (endPtr == valueStr + 1 || (*endPtr != '\0' && *endPtr != ',')) {
+                logf_P(LOG_DEBUG, PSTR("[Scene] Error: Invalid value format in token '%s'"), valueStr + 1);
+                tok = strtok_r(NULL, ",", &saveptr);
+                continue;
+            }
+
+            // Validate address range
+            if (addr == 0 || addr > out_poolSize) {
+                logf_P(LOG_DEBUG, PSTR("[Scene] Error: Channel address %u out of range (max: %u)"), addr, out_poolSize);
+                tok = strtok_r(NULL, ",", &saveptr);
+                continue;
+            }
+
+            // Update the scene
+            out_poolPropIsInScene[addr - 1] = true;
+            out_poolScene[addr - 1] = value;
+            
+            // Append to changes log
+            changesLen += snprintf(changes + changesLen, sizeof(changes) - changesLen,
+                                 "%s%u=%u", changesLen ? "," : "", addr, value);
+            
+            tok = strtok_r(NULL, ",", &saveptr);
         }
+        
+        // Log all changes on a single line
+        if (changes[0] != '\0') {
+            logf_P(LOG_DEBUG, PSTR("[Scene] Scene %u changes: %s"), sceneIdx, changes);
+        }
+
+        // Free the temporary copy
+        free(sceneCopy);
+    
     }
 
     out_curSceneIdx = sceneIdx;
