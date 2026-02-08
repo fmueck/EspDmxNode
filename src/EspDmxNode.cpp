@@ -105,13 +105,17 @@ void loop()
     if (wifi_connected && config.artnet_enabled)
         artRDM.handler();
 
-    // Handle DMX
+    // Handle DMX and effects
     if (out_numPorts > 0)
     {
         if (out_isTestingOutput)
             out_test();
         else
         {
+            // Update effects (for pixels with effect mode enabled)
+            effects_update();
+            
+            // Merge and send DMX data (skips ports with active effects)
             out_merge(true);
             out_send();
         }
@@ -353,6 +357,9 @@ void out_setup()
     // Send a first frame out so that we clear the gibberish sent out by the bootloader?
     out_clear();
 
+    // Initialize effects system
+    effects_init();
+
     out_a_brightness_scale = (float_t)config.port_a.brightness / (float_t)255;
     out_b_brightness_scale = (float_t)config.port_b.brightness / (float_t)255;
     out_curDimmerScale = 1.0F;
@@ -441,8 +448,9 @@ void out_send()
             dmxA.chanUpdate(config.port_a.num_channels);
             dmxA.handler();
         }
-        else if (config.port_a.type == PORT_PIXELS)
+        else if (config.port_a.type == PORT_PIXELS && config.port_a.effect_mode == 0)
         {
+            // Only send DMX/ArtNet data if no effect is active
             uint8_t *pixelsBuf = pixelsA->Pixels();
             uint8_t *pixelsAddr = out_poolMerged + config.port_a.offset;
             memcpy(pixelsBuf, pixelsAddr, 3 * config.port_a.num_channels);
@@ -458,8 +466,9 @@ void out_send()
             dmxB.chanUpdate(config.port_b.num_channels);
             dmxB.handler();
         }
-        else if (config.port_b.type == PORT_PIXELS)
+        else if (config.port_b.type == PORT_PIXELS && config.port_b.effect_mode == 0)
         {
+            // Only send DMX/ArtNet data if no effect is active
             uint8_t *pixelsBuf = pixelsB->Pixels();
             uint8_t *pixelsAddr = config.port_a.universe != config.port_b.universe ? out_poolMerged + DMX_UNI_LEN + config.port_b.offset : out_poolMerged + config.port_b.offset;
             memcpy(pixelsBuf, pixelsAddr, 3 * config.port_b.num_channels);
@@ -513,6 +522,9 @@ void out_stop()
         return;
     
     log_P(LOG_OUTPUT, PSTR("Stopping output ..."));
+
+    // Cleanup effects
+    effects_cleanup();
 
     if (config.port_a.enabled)
     {

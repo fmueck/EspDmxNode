@@ -82,6 +82,8 @@ void artnet_decode_uni(uint16_t fullUni, uint8_t *net, uint8_t *subnet, uint8_t 
 NeoPixelBus<NeoGrbFeature, NeoEsp8266Uart0800KbpsMethod> *pixelsA = NULL;
 NeoPixelBus<NeoGrbFeature, NeoEsp8266Uart1800KbpsMethod> *pixelsB = NULL;
 
+#include "effects.h"
+
 uint8_t out_numPorts;
 uint16_t out_poolSize;
 uint8_t *out_poolPrev;
