@@ -82,6 +82,8 @@ void artnet_decode_uni(uint16_t fullUni, uint8_t *net, uint8_t *subnet, uint8_t 
 NeoPixelBus<NeoGrbFeature, NeoEsp8266Uart0800KbpsMethod> *pixelsA = NULL;
 NeoPixelBus<NeoGrbFeature, NeoEsp8266Uart1800KbpsMethod> *pixelsB = NULL;
 
+#include "effects.h"
+
 uint8_t out_numPorts;
 uint16_t out_poolSize;
 uint8_t *out_poolPrev;
@@ -148,6 +150,40 @@ const char API_PATH_STATE[] = "/state";
 const char API_PATH_DIMMER[] = "/dimmer";
 const char API_PATH_SCENE[] = "/scene";
 const char API_PATH_DMX[] = "/dmx";
+
+bool api_set_effect(uint8_t port, char *payload, size_t len)
+{
+    if (len == 0)
+        return false;
+    
+    // Parse effect mode number (0=none, 1=fire, 2=rainbow, 3=twinkle, 4=chase)
+    int value = str2int(payload, len);
+    if (value < 0 || value > 4)
+        return false;
+    
+    if (port == 0)
+    {
+        if (config.port_a.type != PORT_PIXELS)
+            return false;
+        config.port_a.effect_mode = value;
+    }
+    else if (port == 1)
+    {
+        if (config.port_b.type != PORT_PIXELS)
+            return false;
+        config.port_b.effect_mode = value;
+    }
+    else
+        return false;
+    
+    logf_P(LOG_DEBUG, PSTR("Port %c effect mode: %u"), 'A' + port, value);
+    
+    // Reinitialize effects
+    effects_cleanup();
+    effects_init();
+    
+    return true;
+}
 
 bool api_set_state(char *payload, size_t len)
 {

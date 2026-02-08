@@ -50,6 +50,51 @@ void config_init()
     d_config.port_b.brightness = 255;
     d_config.port_b.smoothingthreshold = 25;
 
+    // Effect defaults
+    d_config.port_a.effect_mode = 0; // EFFECT_NONE
+    d_config.port_a.fire_cfg.speed = 120;
+    d_config.port_a.fire_cfg.brightness = 255;
+    d_config.port_a.fire_cfg.cooling = 50;
+    d_config.port_a.fire_cfg.sparking = 120;
+    d_config.port_a.fire_cfg.color_temp = 128;
+    d_config.port_a.rainbow_cfg.speed = 128;
+    d_config.port_a.rainbow_cfg.brightness = 255;
+    d_config.port_a.rainbow_cfg.hue_range = 255;
+    d_config.port_a.twinkle_cfg.speed = 100;
+    d_config.port_a.twinkle_cfg.brightness = 255;
+    d_config.port_a.twinkle_cfg.density = 50;
+    d_config.port_a.twinkle_cfg.color_r = 255;
+    d_config.port_a.twinkle_cfg.color_g = 255;
+    d_config.port_a.twinkle_cfg.color_b = 255;
+    d_config.port_a.chase_cfg.speed = 100;
+    d_config.port_a.chase_cfg.brightness = 255;
+    d_config.port_a.chase_cfg.size = 5;
+    d_config.port_a.chase_cfg.color_r = 255;
+    d_config.port_a.chase_cfg.color_g = 0;
+    d_config.port_a.chase_cfg.color_b = 0;
+
+    d_config.port_b.effect_mode = 0; // EFFECT_NONE
+    d_config.port_b.fire_cfg.speed = 120;
+    d_config.port_b.fire_cfg.brightness = 255;
+    d_config.port_b.fire_cfg.cooling = 50;
+    d_config.port_b.fire_cfg.sparking = 120;
+    d_config.port_b.fire_cfg.color_temp = 128;
+    d_config.port_b.rainbow_cfg.speed = 128;
+    d_config.port_b.rainbow_cfg.brightness = 255;
+    d_config.port_b.rainbow_cfg.hue_range = 255;
+    d_config.port_b.twinkle_cfg.speed = 100;
+    d_config.port_b.twinkle_cfg.brightness = 255;
+    d_config.port_b.twinkle_cfg.density = 50;
+    d_config.port_b.twinkle_cfg.color_r = 255;
+    d_config.port_b.twinkle_cfg.color_g = 255;
+    d_config.port_b.twinkle_cfg.color_b = 255;
+    d_config.port_b.chase_cfg.speed = 100;
+    d_config.port_b.chase_cfg.brightness = 255;
+    d_config.port_b.chase_cfg.size = 5;
+    d_config.port_b.chase_cfg.color_r = 255;
+    d_config.port_b.chase_cfg.color_g = 0;
+    d_config.port_b.chase_cfg.color_b = 0;
+
     // MQTT
     d_config.mqtt_broker_port = 1883;
     strlcpy(d_config.mqtt_topic_prefix, "", sizeof(d_config.mqtt_topic_prefix));

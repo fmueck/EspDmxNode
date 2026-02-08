@@ -162,6 +162,181 @@ void web_init()
         request->send(HTTPSTATUS_OK);
         out_isTestingOutput = true;
     });
+    
+    // Effect API endpoints
+    webServer.on(PSTR("/effects"), HTTP_GET, [](AsyncWebServerRequest *request) {
+        DynamicJsonDocument doc(1024);
+        JsonObject portA = doc.createNestedObject("port_a");
+        portA["effect_mode"] = config.port_a.effect_mode;
+        JsonObject fireA = portA.createNestedObject("fire");
+        fireA["speed"] = config.port_a.fire_cfg.speed;
+        fireA["brightness"] = config.port_a.fire_cfg.brightness;
+        fireA["cooling"] = config.port_a.fire_cfg.cooling;
+        fireA["sparking"] = config.port_a.fire_cfg.sparking;
+        fireA["color_temp"] = config.port_a.fire_cfg.color_temp;
+        JsonObject rainbowA = portA.createNestedObject("rainbow");
+        rainbowA["speed"] = config.port_a.rainbow_cfg.speed;
+        rainbowA["brightness"] = config.port_a.rainbow_cfg.brightness;
+        rainbowA["hue_range"] = config.port_a.rainbow_cfg.hue_range;
+        JsonObject twinkleA = portA.createNestedObject("twinkle");
+        twinkleA["speed"] = config.port_a.twinkle_cfg.speed;
+        twinkleA["brightness"] = config.port_a.twinkle_cfg.brightness;
+        twinkleA["density"] = config.port_a.twinkle_cfg.density;
+        twinkleA["color_r"] = config.port_a.twinkle_cfg.color_r;
+        twinkleA["color_g"] = config.port_a.twinkle_cfg.color_g;
+        twinkleA["color_b"] = config.port_a.twinkle_cfg.color_b;
+        JsonObject chaseA = portA.createNestedObject("chase");
+        chaseA["speed"] = config.port_a.chase_cfg.speed;
+        chaseA["brightness"] = config.port_a.chase_cfg.brightness;
+        chaseA["size"] = config.port_a.chase_cfg.size;
+        chaseA["color_r"] = config.port_a.chase_cfg.color_r;
+        chaseA["color_g"] = config.port_a.chase_cfg.color_g;
+        chaseA["color_b"] = config.port_a.chase_cfg.color_b;
+
+        JsonObject portB = doc.createNestedObject("port_b");
+        portB["effect_mode"] = config.port_b.effect_mode;
+        JsonObject fireB = portB.createNestedObject("fire");
+        fireB["speed"] = config.port_b.fire_cfg.speed;
+        fireB["brightness"] = config.port_b.fire_cfg.brightness;
+        fireB["cooling"] = config.port_b.fire_cfg.cooling;
+        fireB["sparking"] = config.port_b.fire_cfg.sparking;
+        fireB["color_temp"] = config.port_b.fire_cfg.color_temp;
+        JsonObject rainbowB = portB.createNestedObject("rainbow");
+        rainbowB["speed"] = config.port_b.rainbow_cfg.speed;
+        rainbowB["brightness"] = config.port_b.rainbow_cfg.brightness;
+        rainbowB["hue_range"] = config.port_b.rainbow_cfg.hue_range;
+        JsonObject twinkleB = portB.createNestedObject("twinkle");
+        twinkleB["speed"] = config.port_b.twinkle_cfg.speed;
+        twinkleB["brightness"] = config.port_b.twinkle_cfg.brightness;
+        twinkleB["density"] = config.port_b.twinkle_cfg.density;
+        twinkleB["color_r"] = config.port_b.twinkle_cfg.color_r;
+        twinkleB["color_g"] = config.port_b.twinkle_cfg.color_g;
+        twinkleB["color_b"] = config.port_b.twinkle_cfg.color_b;
+        JsonObject chaseB = portB.createNestedObject("chase");
+        chaseB["speed"] = config.port_b.chase_cfg.speed;
+        chaseB["brightness"] = config.port_b.chase_cfg.brightness;
+        chaseB["size"] = config.port_b.chase_cfg.size;
+        chaseB["color_r"] = config.port_b.chase_cfg.color_r;
+        chaseB["color_g"] = config.port_b.chase_cfg.color_g;
+        chaseB["color_b"] = config.port_b.chase_cfg.color_b;
+
+        AsyncResponseStream *response = request->beginResponseStream(CONTENTTYPE_JSON);
+        serializeJson(doc, *response);
+        request->send(response);
+    });
+    
+    webServer.on(PSTR("/effects/save"), HTTP_POST, [](AsyncWebServerRequest *request) {
+            // Do nothing, see body handler below
+        }, NULL, [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+            if (index + len == total)
+            {
+                DynamicJsonDocument doc(1024);
+                DeserializationError err = deserializeJson(doc, data, len);
+                if (err)
+                {
+                    request->send(HTTPSTATUS_ERROR, CONTENTTYPE_TEXT, PSTR("JSON parse error"));
+                    return;
+                }
+
+                // Parse port_a effects
+                if (doc.containsKey("port_a"))
+                {
+                    JsonObject portA = doc["port_a"];
+                    if (portA.containsKey("effect_mode"))
+                        config.port_a.effect_mode = portA["effect_mode"];
+                    if (portA.containsKey("fire"))
+                    {
+                        JsonObject fire = portA["fire"];
+                        if (fire.containsKey("speed")) config.port_a.fire_cfg.speed = fire["speed"];
+                        if (fire.containsKey("brightness")) config.port_a.fire_cfg.brightness = fire["brightness"];
+                        if (fire.containsKey("cooling")) config.port_a.fire_cfg.cooling = fire["cooling"];
+                        if (fire.containsKey("sparking")) config.port_a.fire_cfg.sparking = fire["sparking"];
+                        if (fire.containsKey("color_temp")) config.port_a.fire_cfg.color_temp = fire["color_temp"];
+                    }
+                    if (portA.containsKey("rainbow"))
+                    {
+                        JsonObject rainbow = portA["rainbow"];
+                        if (rainbow.containsKey("speed")) config.port_a.rainbow_cfg.speed = rainbow["speed"];
+                        if (rainbow.containsKey("brightness")) config.port_a.rainbow_cfg.brightness = rainbow["brightness"];
+                        if (rainbow.containsKey("hue_range")) config.port_a.rainbow_cfg.hue_range = rainbow["hue_range"];
+                    }
+                    if (portA.containsKey("twinkle"))
+                    {
+                        JsonObject twinkle = portA["twinkle"];
+                        if (twinkle.containsKey("speed")) config.port_a.twinkle_cfg.speed = twinkle["speed"];
+                        if (twinkle.containsKey("brightness")) config.port_a.twinkle_cfg.brightness = twinkle["brightness"];
+                        if (twinkle.containsKey("density")) config.port_a.twinkle_cfg.density = twinkle["density"];
+                        if (twinkle.containsKey("color_r")) config.port_a.twinkle_cfg.color_r = twinkle["color_r"];
+                        if (twinkle.containsKey("color_g")) config.port_a.twinkle_cfg.color_g = twinkle["color_g"];
+                        if (twinkle.containsKey("color_b")) config.port_a.twinkle_cfg.color_b = twinkle["color_b"];
+                    }
+                    if (portA.containsKey("chase"))
+                    {
+                        JsonObject chase = portA["chase"];
+                        if (chase.containsKey("speed")) config.port_a.chase_cfg.speed = chase["speed"];
+                        if (chase.containsKey("brightness")) config.port_a.chase_cfg.brightness = chase["brightness"];
+                        if (chase.containsKey("size")) config.port_a.chase_cfg.size = chase["size"];
+                        if (chase.containsKey("color_r")) config.port_a.chase_cfg.color_r = chase["color_r"];
+                        if (chase.containsKey("color_g")) config.port_a.chase_cfg.color_g = chase["color_g"];
+                        if (chase.containsKey("color_b")) config.port_a.chase_cfg.color_b = chase["color_b"];
+                    }
+                }
+
+                // Parse port_b effects
+                if (doc.containsKey("port_b"))
+                {
+                    JsonObject portB = doc["port_b"];
+                    if (portB.containsKey("effect_mode"))
+                        config.port_b.effect_mode = portB["effect_mode"];
+                    if (portB.containsKey("fire"))
+                    {
+                        JsonObject fire = portB["fire"];
+                        if (fire.containsKey("speed")) config.port_b.fire_cfg.speed = fire["speed"];
+                        if (fire.containsKey("brightness")) config.port_b.fire_cfg.brightness = fire["brightness"];
+                        if (fire.containsKey("cooling")) config.port_b.fire_cfg.cooling = fire["cooling"];
+                        if (fire.containsKey("sparking")) config.port_b.fire_cfg.sparking = fire["sparking"];
+                        if (fire.containsKey("color_temp")) config.port_b.fire_cfg.color_temp = fire["color_temp"];
+                    }
+                    if (portB.containsKey("rainbow"))
+                    {
+                        JsonObject rainbow = portB["rainbow"];
+                        if (rainbow.containsKey("speed")) config.port_b.rainbow_cfg.speed = rainbow["speed"];
+                        if (rainbow.containsKey("brightness")) config.port_b.rainbow_cfg.brightness = rainbow["brightness"];
+                        if (rainbow.containsKey("hue_range")) config.port_b.rainbow_cfg.hue_range = rainbow["hue_range"];
+                    }
+                    if (portB.containsKey("twinkle"))
+                    {
+                        JsonObject twinkle = portB["twinkle"];
+                        if (twinkle.containsKey("speed")) config.port_b.twinkle_cfg.speed = twinkle["speed"];
+                        if (twinkle.containsKey("brightness")) config.port_b.twinkle_cfg.brightness = twinkle["brightness"];
+                        if (twinkle.containsKey("density")) config.port_b.twinkle_cfg.density = twinkle["density"];
+                        if (twinkle.containsKey("color_r")) config.port_b.twinkle_cfg.color_r = twinkle["color_r"];
+                        if (twinkle.containsKey("color_g")) config.port_b.twinkle_cfg.color_g = twinkle["color_g"];
+                        if (twinkle.containsKey("color_b")) config.port_b.twinkle_cfg.color_b = twinkle["color_b"];
+                    }
+                    if (portB.containsKey("chase"))
+                    {
+                        JsonObject chase = portB["chase"];
+                        if (chase.containsKey("speed")) config.port_b.chase_cfg.speed = chase["speed"];
+                        if (chase.containsKey("brightness")) config.port_b.chase_cfg.brightness = chase["brightness"];
+                        if (chase.containsKey("size")) config.port_b.chase_cfg.size = chase["size"];
+                        if (chase.containsKey("color_r")) config.port_b.chase_cfg.color_r = chase["color_r"];
+                        if (chase.containsKey("color_g")) config.port_b.chase_cfg.color_g = chase["color_g"];
+                        if (chase.containsKey("color_b")) config.port_b.chase_cfg.color_b = chase["color_b"];
+                    }
+                }
+
+                config_save();
+                
+                // Reinitialize effects if mode changed
+                effects_cleanup();
+                effects_init();
+
+                request->send(HTTPSTATUS_OK, CONTENTTYPE_TEXT, PSTR("Effects saved"));
+            }
+        }
+    );
+    
     webServer.on(PSTR("/restart"), HTTP_GET, [](AsyncWebServerRequest *request) {
         request->send(HTTPSTATUS_OK);
         restart();

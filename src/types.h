@@ -1,6 +1,39 @@
 #ifndef ESPDMXNODE_TYPES_H
 #define ESPDMXNODE_TYPES_H
 
+// Forward declare effect config types
+typedef struct {
+    uint8_t speed;
+    uint8_t brightness;
+    uint8_t cooling;
+    uint8_t sparking;
+    uint8_t color_temp;
+} __attribute__((packed)) fire_config_t;
+
+typedef struct {
+    uint8_t speed;
+    uint8_t brightness;
+    uint8_t hue_range;
+} __attribute__((packed)) rainbow_config_t;
+
+typedef struct {
+    uint8_t speed;
+    uint8_t brightness;
+    uint8_t density;
+    uint8_t color_r;
+    uint8_t color_g;
+    uint8_t color_b;
+} __attribute__((packed)) twinkle_config_t;
+
+typedef struct {
+    uint8_t speed;
+    uint8_t brightness;
+    uint8_t size;
+    uint8_t color_r;
+    uint8_t color_g;
+    uint8_t color_b;
+} __attribute__((packed)) chase_config_t;
+
 typedef struct {
     uint8_t			enabled;
     uint8_t			type;
@@ -11,6 +44,12 @@ typedef struct {
 	uint8_t			brightness;
     uint8_t         smoothtime;
     uint8_t         smoothingthreshold;
+    // Effect settings
+    uint8_t         effect_mode;        // 0=none, 1=fire, 2=rainbow, 3=twinkle, 4=chase
+    fire_config_t   fire_cfg;
+    rainbow_config_t rainbow_cfg;
+    twinkle_config_t twinkle_cfg;
+    chase_config_t  chase_cfg;
 } __attribute__((packed)) port_config_t;
 typedef struct {
     // Header
