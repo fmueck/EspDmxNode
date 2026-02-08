@@ -50,6 +50,12 @@ void setup()
                 // mqtt_topic_scene
                 else if (strcmp(topic, mqtt_topic_scene) == 0)
                     api_set_scene(payload, len);
+                // mqtt_topic_effect_a
+                else if (strcmp(topic, mqtt_topic_effect_a) == 0)
+                    api_set_effect(0, payload, len);
+                // mqtt_topic_effect_b
+                else if (strcmp(topic, mqtt_topic_effect_b) == 0)
+                    api_set_effect(1, payload, len);
             });
         }
 

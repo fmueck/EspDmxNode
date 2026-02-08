@@ -9,6 +9,8 @@ bool mqtt_connected;
 char mqtt_topic_state[sizeof(config.mqtt_topic_prefix) + 1 + sizeof(config.mqtt_topic_group) + 6]; // 48 + 1 + 16 + 6 ("/state")
 char mqtt_topic_dimmer[sizeof(config.mqtt_topic_prefix) + 1 + sizeof(config.mqtt_topic_group) + 7]; // 48 + 1 + 16 + 7 ("/dimmer")
 char mqtt_topic_scene[sizeof(config.mqtt_topic_prefix) + 1 + 6]; // 48 + 1 + 6 ("/scene")
+char mqtt_topic_effect_a[sizeof(config.mqtt_topic_prefix) + 1 + sizeof(config.mqtt_topic_group) + 9]; // 48 + 1 + 16 + 9 ("/effect_a")
+char mqtt_topic_effect_b[sizeof(config.mqtt_topic_prefix) + 1 + sizeof(config.mqtt_topic_group) + 9]; // 48 + 1 + 16 + 9 ("/effect_b")
 
 void mqtt_subscribe(char *topic)
 {
@@ -27,6 +29,8 @@ void mqtt_connect()
     snprintf_P(mqtt_topic_state, sizeof(mqtt_topic_state), PSTR("%s/%s%s"), config.mqtt_topic_prefix, config.mqtt_topic_group, API_PATH_STATE);
     snprintf_P(mqtt_topic_dimmer, sizeof(mqtt_topic_dimmer), PSTR("%s/%s%s"), config.mqtt_topic_prefix, config.mqtt_topic_group, API_PATH_DIMMER);
     snprintf_P(mqtt_topic_scene, sizeof(mqtt_topic_scene), PSTR("%s%s"), config.mqtt_topic_prefix, API_PATH_SCENE);
+    snprintf_P(mqtt_topic_effect_a, sizeof(mqtt_topic_effect_a), PSTR("%s/%s/effect_a"), config.mqtt_topic_prefix, config.mqtt_topic_group);
+    snprintf_P(mqtt_topic_effect_b, sizeof(mqtt_topic_effect_b), PSTR("%s/%s/effect_b"), config.mqtt_topic_prefix, config.mqtt_topic_group);
 
     mqttClient.onConnect([](bool sessionPresent) {
         mqtt_connected = true;
@@ -35,6 +39,8 @@ void mqtt_connect()
         mqtt_subscribe(mqtt_topic_state);
         mqtt_subscribe(mqtt_topic_dimmer);
         mqtt_subscribe(mqtt_topic_scene);
+        mqtt_subscribe(mqtt_topic_effect_a);
+        mqtt_subscribe(mqtt_topic_effect_b);
     });
     mqttClient.onDisconnect([](AsyncMqttClientDisconnectReason reason) {
         if (mqttClient.connected())
