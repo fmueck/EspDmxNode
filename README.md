@@ -27,6 +27,7 @@ E.g., you can have 2x DMX, 2x NeoPixel lines, or 1x DMX + 1x NeoPixel
 * Configurable fade times for MQTT input actions
 * Configurable frame interpolation to make those pixel lines look buttery smooth even with sub 60Hz input. A snap threshold can be set as well
 * 4x standalone scenes that can be recalled via MQTT (values are set on the web frontend. Current implementation is very rough!)
+* **NEW:** Standalone NeoPixel effects (fire, rainbow, twinkle, chase) with full parameter control via web API and MQTT. See [EFFECTS_DOCUMENTATION.md](EFFECTS_DOCUMENTATION.md) for details.
 
 ## Wiring
 ### DMX:
